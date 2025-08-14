@@ -4,24 +4,26 @@ const db = require("../config/conexion_DB");
 class CrudController{
     //Obtner todos los registros de una tabla
     async obtenerTodos(tabla){
-        const [resultados] = await db.query("SELECT * FROM ${tabla}");
+        const [resultados] = await db.query(`SELECT * FROM ${tabla}`);
         return resultados;
     }
 
 
     //obtener un registro por ID
     async obtenerUno(tabla, idCampo, id){
-        const [resultado] = await db.query("SELECT * FROM ?? = ?", [tabla, idCampo, id]);
-        return resultados[0];
-    } catch (error) {
-        throw error;
-}
+        try {
+            const [resultado] = await db.query(`SELECT * FROM ?? WHERE ?? = ?`, [tabla, idCampo, id]);
+            return resultados[0];
+        } catch (error) {
+            throw error;
+        }
+    }
 
     // Crear un nuevo registro 
     async crear(tabla, data){
         try {
-            const [resultado] = await db.query("INSERT INTO ?? SET ? WHERE ?? = ?", [tabla, data]);
-        return {...data, id: resultado.insert.Id };
+            const [resultado] = await db.query(`INSERT INTO ?? SET ? WHERE ?? = ?`, [tabla, data]);
+        return {...data, id: resultado.insertId };
     } catch (error) {
         throw error;
     }
@@ -30,9 +32,9 @@ class CrudController{
 //Actualizar un registro por ID
     async actualizar(tabla, idCampo, id, data){
         try {
-        const [resultado] = await db.query("UPDATE ?? SET ? WHERE ?? = ?", [tabla, idCampo, id, data]);
+        const [resultado] = await db.query(`UPDATE ?? SET ? WHERE ?? = ?`, [tabla, idCampo, id]);
         if (resultado.affectedRows === 0) {
-            throw new error("Registro no encontrado")
+            throw new error('Registro no encontrado')
         }
     return await this.obtenerUno(tabla, idCampo, id);
     } catch (error) {
@@ -41,13 +43,13 @@ class CrudController{
 }
 
 //Eliminar un registro por ID
-    async Eliminar(tabla, idCampo, id){
+    async eliminar(tabla, idCampo, id){
         try {
-        const [resultado] = await db.query("DELETE FROM ?? WHERE ?? = ?", [tabla, idCampo, id]);
+        const [resultado] = await db.query(`DELETE FROM ?? WHERE ?? = ?`, [tabla, idCampo, id]);
         if (resultado.affectedRows === 0) {
-            throw new error("Registro no encontrado")
+            throw new error('Registro no encontrado')
         }
-    return { message: "Registro eliminado exitosamente"}
+    return { message: 'Registro eliminado exitosamente'}
     } catch (error) {
         throw error;
     }

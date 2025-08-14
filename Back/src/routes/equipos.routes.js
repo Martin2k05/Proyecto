@@ -4,8 +4,8 @@ const Crudcontroller = require("../controllers/crud.controller");
 
 const Crud = new Crudcontroller();
 
-const tabla = "";
-const idCampo = "";
+const tabla = 'equipos';
+const idCampo = 'id_equipos';
 
 //Rutas para operaciones CRUD
 

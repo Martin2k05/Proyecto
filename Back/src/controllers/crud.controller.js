@@ -1,0 +1,58 @@
+const db = require("../config/conexion_DB");
+
+
+class CrudController{
+    //Obtner todos los registros de una tabla
+    async obtenerTodos(tabla){
+        const [resultados] = await db.query("SELECT * FROM ${tabla}");
+        return resultados;
+    }
+
+
+    //obtener un registro por ID
+    async obtenerUno(tabla, idCampo, id){
+        const [resultado] = await db.query("SELECT * FROM ?? = ?", [tabla, idCampo, id]);
+        return resultados[0];
+    } catch (error) {
+        throw error;
+}
+
+    // Crear un nuevo registro 
+    async crear(tabla, data){
+        try {
+            const [resultado] = await db.query("INSERT INTO ?? SET ? WHERE ?? = ?", [tabla, data]);
+        return {...data, id: resultado.insert.Id };
+    } catch (error) {
+        throw error;
+    }
+}
+
+//Actualizar un registro por ID
+    async actualizar(tabla, idCampo, id, data){
+        try {
+        const [resultado] = await db.query("UPDATE ?? SET ? WHERE ?? = ?", [tabla, idCampo, id, data]);
+        if (resultado.affectedRows === 0) {
+            throw new error("Registro no encontrado")
+        }
+    return await this.obtenerUno(tabla, idCampo, id);
+    } catch (error) {
+        throw error;
+    }
+}
+
+//Eliminar un registro por ID
+    async Eliminar(tabla, idCampo, id){
+        try {
+        const [resultado] = await db.query("DELETE FROM ?? WHERE ?? = ?", [tabla, idCampo, id]);
+        if (resultado.affectedRows === 0) {
+            throw new error("Registro no encontrado")
+        }
+    return { message: "Registro eliminado exitosamente"}
+    } catch (error) {
+        throw error;
+    }
+}
+}
+
+
+module.exports = CrudController;

@@ -1,63 +1,68 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const Crudcontroller = require("../controllers/crud.controller");
+const CrudController = require('../controllers/crud.controller');
 
-const Crud = new Crudcontroller();
+const crud = new CrudController();
 
 const tabla = 'equipos';
-const idCampo = 'id_equipos';
+const idCampo = 'id_equipo';
 
-//Rutas para operaciones CRUD
+// Rutas para operaciones CRUD
 
-router.get("/", async(req, res) => {
+// Obtener todos
+router.get('/', async (req, res) => {
     try {
-    const equipos = await Crud.obtenerTodos(tabla);
-    res.json(equipos);
+        const datos = await crud.obtenerTodos(tabla);
+        res.json(datos);
     } catch (error) {
-        console.error("error al obtener equipos:", error);
-        res.status(500).json({ message: "error al obtener equipos", error});
+        console.error('Error al obtener los equipos:', error);
+        res.status(500).json({ message: 'Error al obtener los equipos', error });
     }
 });
 
-router.get("/:id", async(req, res) => {
+// Obtener uno por ID
+router.get('/:id', async (req, res) => {
     try {
-    const dato = await Crud.obtenerUno(tabla);
-    res.json(dato);
-    } catch (error) {
-        res.status(500).json({ message: "error al obtener los equipos", error});
-    }
-});
-
-router.post("/", async(req, res) => {
-    try {
-    const Nuevodato = await Crud.crear(tabla, req.body);
-    res.status(201).json(Nuevodato)
+        const dato = await crud.obtenerUno(tabla, idCampo, req.params.id);
+        res.json(dato);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
-router.put("/:id", async(req, res) => {
+// Crear
+router.post('/', async (req, res) => {
     try {
-    const datoactualizado = await Crud.crear(tabla, req.params.id, req.body);
-    res.json(datoactualizado)
+        const nuevoDato = await crud.crear(tabla, req.body);
+        res.status(201).json(nuevoDato);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
-router.delete("/:id", async(req, res) => {
+// Actualizar
+router.put('/:id', async (req, res) => {
     try {
-    const id = req.params.id;
-    const resultado = await Crud.Eliminar(tabla, idCampo, id);
-    res.json(resultado);
+        const datoActualizado = await crud.actualizar(tabla, idCampo, req.params.id, req.body);
+        res.json(datoActualizado);
     } catch (error) {
-        if (error.message.includes("registro no encontrado")) {
-            res.status(404).json({ error: "dato no encontrado" });
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Eliminar
+router.delete('/:id', async (req, res) => {
+    try {
+        const id = req.params.id;
+        const resultado = await crud.eliminar(tabla, idCampo, id);
+        res.json(resultado);
+    } catch (error) {
+        if (error.message.includes('Registro no encontrado')) {
+            res.status(404).json({ error: 'dato no encontrado' });
         } else {
-        res.status(500).json({ error: error.message });
+            res.status(500).json({ error: 'Error al eliminar el dato' + error.message });
         }
     }
 });
 
-module.exports = router
+module.exports = router;
